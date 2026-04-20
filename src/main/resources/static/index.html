@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Crypto App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f6f7fb;
+            display: flex;
+            justify-content: center;
+            padding: 30px;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            width: 400px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        textarea, input {
+            width: 100%;
+            margin: 8px 0;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #6c5ce7;
+            color: white;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #5a4bd1;
+        }
+
+        .result {
+            margin-top: 10px;
+            background: #f1f2f6;
+            padding: 10px;
+            border-radius: 8px;
+            min-height: 20px;
+            word-break: break-all;
+        }
+
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .match {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .no-match {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Crypto App</h2>
+
+    <!-- ENCRYPT -->
+    <div class="section">
+        <h4>Encrypt</h4>
+        <textarea id="encryptText" placeholder="Texte à chiffrer"></textarea>
+        <button onclick="encrypt()">Encrypt</button>
+        <div class="result" id="encryptResult"></div>
+    </div>
+
+    <!-- DECRYPT -->
+    <div class="section">
+        <h4>Decrypt</h4>
+        <input id="decryptText" placeholder="Texte chiffré">
+        <button onclick="decrypt()">Decrypt</button>
+        <div class="result" id="decryptResult"></div>
+    </div>
+
+    <!-- HASH -->
+    <div class="section">
+        <h4>SHA-256 Hash</h4>
+        <textarea id="hashText" placeholder="Texte à hasher"></textarea>
+        <button onclick="hashText()">Hash</button>
+        <div class="result" id="hashResult"></div>
+    </div>
+
+    <!-- COMPARE HASH -->
+    <div class="section">
+        <h4>Comparer deux Hash</h4>
+        <input id="hash1" placeholder="Premier hash">
+        <input id="hash2" placeholder="Deuxième hash">
+        <button onclick="compareHashes()">Comparer</button>
+        <div class="result" id="compareResult"></div>
+    </div>
+
+</div>
+
+<script>
+    const BASE_URL = "http://localhost:8080";
+
+    // ENCRYPT
+    function encrypt() {
+        fetch(BASE_URL + "/crypt", {
+            method: "POST",
+            headers: {
+                "Content-Type": "text/plain"
+            },
+            body: document.getElementById("encryptText").value
+        })
+        .then(res => res.text())
+        .then(data => {
+            document.getElementById("encryptResult").innerText = data;
+        });
+    }
+
+    // DECRYPT
+    function decrypt() {
+        let text = document.getElementById("decryptText").value;
+
+        fetch(BASE_URL + "/decrypt?text=" + encodeURIComponent(text))
+        .then(res => res.text())
+        .then(data => {
+            document.getElementById("decryptResult").innerText = data;
+        });
+    }
+
+    // HASH
+    function hashText() {
+        fetch(BASE_URL + "/hash", {
+            method: "POST",
+            headers: {
+                "Content-Type": "text/plain"
+            },
+            body: document.getElementById("hashText").value
+        })
+        .then(res => res.text())
+        .then(data => {
+            document.getElementById("hashResult").innerText = data;
+        });
+    }
+
+    // COMPARE HASHES
+    function compareHashes() {
+        const hash1 = document.getElementById("hash1").value.trim();
+        const hash2 = document.getElementById("hash2").value.trim();
+        const resultDiv = document.getElementById("compareResult");
+
+        if (!hash1 || !hash2) {
+            resultDiv.innerText = "Veuillez entrer les deux hash";
+            resultDiv.className = "result";
+            return;
+        }
+
+        if (hash1 === hash2) {
+            resultDiv.innerText = "Les hash correspondent";
+            resultDiv.className = "result match";
+        } else {
+            resultDiv.innerText = "Les hash ne correspondent pas";
+            resultDiv.className = "result no-match";
+        }
+    }
+</script>
+
+</body>
+</html>
